@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>可接專案清單</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    li {
+      margin-bottom: 20px;
+    }
+    .rating-box {
+      margin-top: 4px;
+      color: #444;
+    }
+    .comments {
+      margin-top: 6px;
+      padding-left: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>可接專案清單</h1>
+
+  {% if projects %}
+    <ul>
+      {% for p in projects %}
+        <li>
+          <strong>{{ p.title }}</strong><br>
+          {{ p.description }}<br>
+
+          <small>委託人：{{ p.employer.username }}</small><br>
+
+          {# 取得該委託人的評價資料 #}
+          {% set er = employer_ratings.get(p.employer_id) %}
+
+          {% if er %}
+            <div class="rating-box">
+              委託人平均評價：{{ er.avg }} / 5 ⭐
+            </div>
+          {% else %}
+            <div class="rating-box">
+              委託人目前尚無評價
+            </div>
+          {% endif %}
+
+          {% if er and er.comments %}
+            <div class="comments">
+              <strong>近期合作評論：</strong>
+              <ul>
+                {% for c in er.comments %}
+                  <li>{{ c }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <!-- 報價表單 -->
+          <form action="/freelancer/take/{{ p.id }}" method="post" style="margin-top:8px;">
+            <label>報價金額：</label>
+            <input type="number" name="quote" min="0" required>
+            <button type="submit">提交報價</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>目前沒有可接的專案。</p>
+  {% endif %}
+
+  <br>
+  <a href="/freelancer/">
+    <button>返回接案人首頁</button>
+  </a>
+</body>
+</html>
+
+
+
+

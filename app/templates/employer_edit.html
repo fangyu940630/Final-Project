@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>修改專案</title>
+</head>
+<body>
+  <h1>修改專案內容</h1>
+
+  <form action="/employer/edit/{{ project.id }}" method="post" style="display:flex; flex-direction:column; gap:10px; width:300px;">
+    <label>
+      專案標題
+      <input type="text" name="title" value="{{ project.title }}" required>
+    </label>
+
+    <label>
+      專案說明
+      <textarea name="description" rows="4" required>{{ project.description }}</textarea>
+    </label>
+
+    <button type="submit">儲存修改</button>
+  </form>
+
+  <a href="/employer/manage"><button>返回專案管理</button></a>
+</body>
+</html>

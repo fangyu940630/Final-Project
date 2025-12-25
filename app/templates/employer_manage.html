@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <title>管理專案</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    ul { list-style-type: none; padding: 0; }
+    li { margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+    button { margin: 5px 0; padding: 5px 10px; }
+    form label { display: block; margin-top: 5px; }
+    form select, form textarea { margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <h1>我的專案管理</h1>
+  <a href="/employer/"><button>返回委託人首頁</button></a>
+
+  {% if projects %}
+  <ul>
+    {% for p in projects %}
+      <li>
+        <strong>{{ p.title }}</strong> - {{ p.status }}<br>
+        {{ p.description }}<br>
+
+        {# ===== 接案人評價資訊 ===== #}
+        {% if p.freelancer %}
+          {% set fr = freelancer_ratings.get(p.freelancer.id) %}
+          <p>接案人：{{ p.freelancer.username }}</p>
+
+          {% if fr %}
+            <p>接案人平均評價：{{ fr.avg }} / 5 ⭐</p>
+            {% if fr.comments %}
+              <strong>近期評論：</strong>
+              <ul>
+                {% for c in fr.comments %}
+                  <li>{{ c }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          {% else %}
+            <p>目前尚無接案人評價紀錄。</p>
+          {% endif %}
+        {% endif %}
+
+        <hr>
+
+        {# ===== 專案操作 ===== #}
+        {% if p.status == "open" %}
+          <a href="/employer/edit/{{ p.id }}"><button>修改</button></a>
+
+        {% elif p.status == "offered" %}
+          <p>接案人：{{ p.freelancer.username if p.freelancer else '未指定' }}</p>
+          <p>報價金額：{{ p.quote }} 元</p>
+          <a href="/employer/accept/{{ p.id }}"><button>接受結案</button></a>
+          <a href="/employer/reject/{{ p.id }}"><button>退件</button></a>
+
+        {% elif p.status == "done" %}
+          <p><strong>此專案已結案。</strong></p>
+
+          {# ===== 評價接案人 ===== #}
+          {% if can_rate_freelancer.get(p.id) %}
+            <h4>給接案人的評價</h4>
+            <form action="/employer/rate/{{ p.id }}" method="post" enctype="application/x-www-form-urlencoded">
+              <label>
+                產出品質：
+                <select name="score1" required>
+                  {% for i in range(5, 0, -1) %}
+                    <option value="{{ i }}">{{ i }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+
+              <label>
+                執行效率：
+                <select name="score2" required>
+                  {% for i in range(5, 0, -1) %}
+                    <option value="{{ i }}">{{ i }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+
+              <label>
+                合作態度：
+                <select name="score3" required>
+                  {% for i in range(5, 0, -1) %}
+                    <option value="{{ i }}">{{ i }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+
+              <label>
+                總體評語：<br>
+                <textarea name="comment" rows="3" cols="40"></textarea>
+              </label><br>
+
+              <button type="submit">送出評價</button>
+            </form>
+          {% else %}
+            <p>（你已經評價過接案人，或尚未符合評價條件）</p>
+          {% endif %}
+
+        {% else %}
+          <small>（此專案已被接案，無法修改）</small>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p>目前沒有專案。</p>
+  {% endif %}
+</body>
+</html>
+
+
+
+

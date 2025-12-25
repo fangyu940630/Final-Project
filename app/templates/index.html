@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>工作委託平台</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      background-color: #fafafa;
+      margin: 40px;
+    }
+    h1 {
+      color: #333;
+    }
+    button {
+      background-color: #4CAF50;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+      margin: 4px 2px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .user-info {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>工作委託平台 (Local)</h1>
+
+  {% if username %}
+    <div class="user-info">
+      <p>你好，{{ username }}</p>
+    </div>
+
+    <a href="/logout"><button>登出</button></a>
+
+    <div style="margin-top:10px;">
+      <a href="/employer/"><button>進入委託人首頁</button></a>
+      <a href="/freelancer/"><button>進入接案人首頁</button></a>
+    </div>
+  {% else %}
+    <a href="/register"><button>註冊</button></a>
+    <a href="/login"><button>登入</button></a>
+  {% endif %}
+</body>
+</html>

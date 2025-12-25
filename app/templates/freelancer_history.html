@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <title>歷史專案</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; }
+    h1 { margin-bottom: 20px; }
+    ul { list-style: none; padding-left: 0; }
+    li { margin-bottom: 30px; border-bottom: 1px solid #ccc; padding-bottom: 15px; }
+    form { margin-top: 10px; }
+    label { display: block; margin-top: 5px; }
+    input[type="number"], textarea { width: 50%; }
+    button { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>已完成或進行中的專案</h1>
+  <a href="/freelancer/"><button>返回接案人首頁</button></a>
+
+  <ul>
+    {% for p in projects %}
+      <li>
+        <strong>{{ p.title }}</strong> - {{ p.status }}<br>
+        {{ p.description }}<br>
+
+        <!-- 顯示委託人名稱 -->
+        <small>委託人：{{ p.employer.username if p.employer else '未知' }}</small><br>
+
+        <!-- 顯示委託人平均評價與近期評論 -->
+        {% if p.employer_id and employer_ratings is defined %}
+          {% set er = employer_ratings.get(p.employer_id) %}
+          
+          {% if er and er.avg %}
+            <div style="margin-top:4px;">
+              委託人平均評價：{{ er.avg }} / 5 ⭐
+            </div>
+          {% else %}
+            <div style="margin-top:4px;">
+              委託人目前尚無評價。
+            </div>
+          {% endif %}
+
+          {% if er and er.comments %}
+            <div style="margin-top:4px;">
+              <strong>近期合作評論：</strong>
+              <ul>
+                {% for c in er.comments %}
+                  <li>{{ c }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        {% endif %}
+
+        <!-- 專案結案後、尚未評價時，顯示「給委託人評價」表單 -->
+        {% if can_rate_employer is defined and can_rate_employer.get(p.id) %}
+          <hr>
+          <form action="/freelancer/rate/{{ p.id }}" method="post">
+            <p><strong>給予委託人評價（1~5 分）：</strong></p>
+
+            <label>
+              需求合理性：
+              <input type="number" name="score1" min="1" max="5" required>
+            </label>
+
+            <label>
+              驗收難度：
+              <input type="number" name="score2" min="1" max="5" required>
+            </label>
+
+            <label>
+              合作態度：
+              <input type="number" name="score3" min="1" max="5" required>
+            </label>
+
+            <label>
+              總體評論：<br>
+              <textarea name="comment" rows="3" cols="40"></textarea>
+            </label>
+
+            <button type="submit">送出評價</button>
+          </form>
+        {% endif %}
+      </li>
+    {% else %}
+      <p>目前沒有歷史專案。</p>
+    {% endfor %}
+  </ul>
+</body>
+</html>
+
+
+

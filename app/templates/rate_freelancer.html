@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <title>評價接案人</title>
+</head>
+<body>
+  <h1>評價接案人 - 專案：{{ project.title }}</h1>
+
+  <form action="/rate/freelancer/{{ project.id }}" method="post">
+    <label>
+      產出品質 (1-5)：
+      <input type="number" name="output_quality" min="1" max="5" required>
+    </label><br><br>
+
+    <label>
+      執行效率 (1-5)：
+      <input type="number" name="execution_efficiency" min="1" max="5" required>
+    </label><br><br>
+
+    <label>
+      合作態度 (1-5)：
+      <input type="number" name="freelancer_cooperation_attitude" min="1" max="5" required>
+    </label><br><br>
+
+    <label>
+      總體評論：<br>
+      <textarea name="comment" rows="4" cols="40"></textarea>
+    </label><br><br>
+
+    <button type="submit">送出評價</button>
+  </form>
+
+  <br>
+  <a href="/employer/manage"><button>返回專案管理</button></a>
+</body>
+</html>
